@@ -10,6 +10,15 @@ export class HttpError extends Error {
   }
 }
 
+// Return reply(status, data) from a handler to answer with a non-200 status.
+export class Reply {
+  constructor(status, data) {
+    this.status = status;
+    this.data = data;
+  }
+}
+export const reply = (status, data) => new Reply(status, data);
+
 export function toCamel(row) {
   if (row === null || typeof row !== 'object') return row;
   const out = {};
@@ -134,6 +143,7 @@ export function createServer({ db, publicDir, guidance, backupDir, now = () => n
           body,
           deps,
         });
+        if (result instanceof Reply) return sendJson(res, result.status, result.data);
         return sendJson(res, 200, result);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') {
