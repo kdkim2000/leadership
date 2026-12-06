@@ -29,3 +29,9 @@ export function endOfMonth(date) {
   const d = parse(date);
   return format(new Date(d.getFullYear(), d.getMonth() + 1, 0));
 }
+
+// Real calendar check: 'YYYY-MM-DD' that survives a parse/format round trip.
+export function isValidDate(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  return format(parse(str)) === str;
+}

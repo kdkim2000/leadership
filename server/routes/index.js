@@ -2,5 +2,6 @@
 // Later tasks: import the module and add it to this list.
 import * as members from './members.js';
 import * as settings from './settings.js';
+import * as meetings from './meetings.js';
 
-export const routeModules = [members, settings];
+export const routeModules = [members, settings, meetings];
