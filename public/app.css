@@ -150,3 +150,45 @@ input:hover, textarea:hover, select:hover { border-color: var(--ink); }
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== Home: 월 격자 (the ledger) and 이번 달 챙길 사람 ===== */
+.home-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; }
+.year-switch { display: flex; align-items: center; gap: 0.5rem; }
+.year-switch__year { min-width: 4.5rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.home-layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
+  .home-layout .attention { grid-column: 2; grid-row: 1; }
+  .home-layout .grid-wrap { grid-column: 1; grid-row: 1; }
+}
+.home-empty { padding: 2rem 0; }
+
+.grid-wrap { --cell: 3.6rem; overflow-x: auto; }
+@media (max-width: 1279px) { .grid-wrap { --cell: 2.5rem; } }
+@media (max-width: 1099px) { .grid-wrap { --cell: 2.2rem; } }
+.grid { border-collapse: collapse; font-size: var(--step--1); }
+.grid th, .grid td { padding: 0; border-bottom: 1px solid var(--rule); }
+.grid thead th { font-weight: 600; color: var(--slate-text); text-align: center; padding: 0.4rem 0; }
+.grid__name { position: sticky; left: 0; z-index: 1; background: var(--fog); text-align: left; padding: 0 0.75rem 0 0; min-width: 5.5rem; white-space: nowrap; font-weight: 600; }
+.grid__name a { color: var(--ink); text-decoration: none; display: inline-block; padding: 0.55rem 0; }
+.grid__name a:hover { text-decoration: underline; }
+.grid__cell, .grid__month { width: var(--cell); min-width: var(--cell); }
+.grid__cell { height: 2.75rem; text-align: center; }
+.grid__month.is-current, .grid__cell.is-current { border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.grid__month.is-current { border-top: 2px solid var(--ink); color: var(--ink); }
+tr:last-child .grid__cell.is-current { border-bottom: 2px solid var(--ink); }
+.cell-link { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 2.75rem; text-decoration: none; color: var(--ink); }
+.cell-link:hover { background: rgb(31 111 107 / 0.08); }
+.mark { display: inline-flex; align-items: center; justify-content: center; min-width: 1.3rem; height: 1.3rem; padding: 0 2px; font-size: 0.7rem; font-weight: 700; line-height: 1; border: 1.5px solid var(--teal); border-radius: 2px; }
+.mark--done { background: var(--teal); color: #fff; }
+.mark--planned { background: transparent; color: var(--teal); }
+.mark-more { position: absolute; right: 2px; bottom: 1px; font-size: 0.65rem; line-height: 1; color: var(--slate-text); }
+.grid-legend { margin: 0.75rem 0 0; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; position: sticky; left: 0; }
+
+.attention h2 { margin-top: 0; font-size: var(--step-1); }
+.attention ul { list-style: none; padding: 0; margin: 0; }
+.attention__member { padding: 0.6rem 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.attention__items { margin-top: 0.2rem; }
+.attention__item { position: relative; padding-left: 0.9rem; font-weight: 400; font-size: var(--step--1); color: var(--ink); }
+.attention__item::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.4rem; height: 0.4rem; background: var(--teal); }
+.attention__item.is-warn::before { background: var(--brick); }
