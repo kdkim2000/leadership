@@ -9,6 +9,13 @@ export function listActions(db, meetingId) {
   return db.prepare('SELECT * FROM action_items WHERE meeting_id = ? ORDER BY id').all(meetingId).map(toCamel);
 }
 
+// Raw snake_case rows; memberId narrows to one member.
+export function actionRows(db, memberId = null) {
+  return memberId === null
+    ? db.prepare('SELECT * FROM action_items ORDER BY id').all()
+    : db.prepare('SELECT * FROM action_items WHERE member_id = ? ORDER BY id').all(memberId);
+}
+
 export function setActionStatus(db, id, status) {
   db.prepare('UPDATE action_items SET status = ? WHERE id = ?').run(status, id);
   return getAction(db, id);

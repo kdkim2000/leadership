@@ -4,5 +4,6 @@ import * as members from './members.js';
 import * as settings from './settings.js';
 import * as meetings from './meetings.js';
 import * as guidance from './guidance.js';
+import * as views from './views.js';
 
-export const routeModules = [members, settings, meetings, guidance];
+export const routeModules = [members, settings, meetings, guidance, views];

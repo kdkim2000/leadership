@@ -15,6 +15,11 @@ export function getMember(db, id) {
   return shape(db.prepare(`SELECT ${COLS} FROM members WHERE id = ?`).get(id));
 }
 
+// Raw snake_case rows, the shape logic/schedule.js and advice.js expect.
+export function memberRows(db) {
+  return db.prepare('SELECT * FROM members').all();
+}
+
 export function allNames(db) {
   return db.prepare('SELECT name FROM members').all().map((r) => r.name);
 }

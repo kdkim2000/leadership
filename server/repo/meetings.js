@@ -2,7 +2,7 @@ import { toCamel } from '../http.js';
 import { insertAction, deleteActionsOf } from './actions.js';
 import { inTransaction } from './members.js';
 
-function shape(row) {
+export function shapeMeeting(row) {
   if (!row) return null;
   const m = toCamel(row);
   m.avoidChecked = JSON.parse(row.avoid_checked || '[]');
@@ -10,7 +10,7 @@ function shape(row) {
 }
 
 export function getMeeting(db, id) {
-  return shape(db.prepare('SELECT * FROM meetings WHERE id = ?').get(id));
+  return shapeMeeting(db.prepare('SELECT * FROM meetings WHERE id = ?').get(id));
 }
 
 // Raw snake_case rows, the shape logic/schedule.js expects.
@@ -20,6 +20,23 @@ export function getMemberRow(db, id) {
 
 export function meetingRowsOf(db, memberId) {
   return db.prepare('SELECT * FROM meetings WHERE member_id = ?').all(memberId);
+}
+
+export function allMeetingRows(db) {
+  return db.prepare('SELECT * FROM meetings').all();
+}
+
+// Raw snake_case rows for the advice rules; memberId narrows to one member.
+export function recognitionRows(db, memberId = null) {
+  const sql = 'SELECT id, meeting_id, member_id, fact, impact, strength FROM recognitions';
+  return memberId === null ? db.prepare(sql).all() : db.prepare(`${sql} WHERE member_id = ?`).all(memberId);
+}
+
+export function tagRows(db, memberId = null) {
+  const sql = 'SELECT t.meeting_id, t.tag FROM meeting_tags t JOIN meetings m ON m.id = t.meeting_id';
+  return memberId === null
+    ? db.prepare(`${sql} ORDER BY t.id`).all()
+    : db.prepare(`${sql} WHERE m.member_id = ? ORDER BY t.id`).all(memberId);
 }
 
 export function insertPlanned(db, { memberId, type, scheduledAt, location = '', createdFrom = null }) {
