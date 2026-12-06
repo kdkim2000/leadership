@@ -87,7 +87,11 @@ export function saveRecord(db, rec) {
         .run(id, rec.memberId, rec.recognition.fact, rec.recognition.impact, rec.recognition.strength);
     }
     for (const t of rec.tags) db.prepare('INSERT INTO meeting_tags (meeting_id, tag) VALUES (?, ?)').run(id, t);
-    insertPlanned(db, { memberId: rec.memberId, type: rec.nextType, scheduledAt: rec.nextMeetingOn, createdFrom: id });
+    // A recorded (done) follow-up already is the follow-up; don't add a stray planned one.
+    const doneFollowUp = db.prepare("SELECT 1 FROM meetings WHERE created_from_meeting_id = ? AND status = 'done'").get(id);
+    if (!doneFollowUp) {
+      insertPlanned(db, { memberId: rec.memberId, type: rec.nextType, scheduledAt: rec.nextMeetingOn, createdFrom: id });
+    }
     return getMeeting(db, id);
   });
 }

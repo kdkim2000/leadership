@@ -141,6 +141,11 @@ test('re-save replaces rows and the planned follow-up; done follow-up survives',
     await call('POST', '/api/records', rec(m.id, { meetingId: fu, heldOn: '2026-12-27', nextMeetingOn: '2027-01-10' }));
     await call('POST', '/api/records', { ...body, nextMeetingOn: '2027-01-03' });
     assert.equal(db.prepare('SELECT status FROM meetings WHERE id = ?').get(fu).status, 'done');
+    // no stray planned follow-up from the first meeting; only the done follow-up's own follow-up remains
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM meetings WHERE created_from_meeting_id = ? AND status = ?').get(mt.id, 'planned').n, 0);
+    const planned2 = db.prepare("SELECT * FROM meetings WHERE status = 'planned'").all();
+    assert.equal(planned2.length, 1);
+    assert.equal(planned2[0].created_from_meeting_id, fu);
   } finally { await app.close(); }
 });
 
