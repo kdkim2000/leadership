@@ -1,3 +1,14 @@
 data/
 node_modules/
 .superpowers/
+*.log
+*.sqlite
+*.sqlite-journal
+*.db
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+.vscode/
+.idea/
