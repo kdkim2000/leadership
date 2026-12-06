@@ -67,3 +67,35 @@ test('frontend assets are served with the right types', async () => {
     await app.close();
   }
 });
+
+test('fonts.css urls, stylesheets and views are all served', async () => {
+  const app = createServer({ db: openDb(':memory:'), publicDir });
+  const port = await app.listen(0);
+  try {
+    const css = await get(port, '/fonts.css');
+    assert.equal(css.status, 200);
+    assert.ok(css.headers['content-type'].startsWith('text/css'));
+    const urls = [...css.body.toString('utf8').matchAll(/url\(([^)]+)\)/g)].map((m) => m[1].replace(/['"]/g, ''));
+    assert.ok(urls.length >= 5, 'fonts.css references the vendored fonts');
+    for (const u of urls) {
+      assert.doesNotMatch(u, /^[a-z]+:|^\//i, `${u} must be a relative path`);
+      const r = await get(port, '/' + u.replace(/^\.\//, ''));
+      assert.equal(r.status, 200, u);
+      assert.equal(r.headers['content-type'], 'font/woff2', u);
+    }
+
+    const app_css = await get(port, '/app.css');
+    assert.equal(app_css.status, 200);
+    assert.ok(app_css.headers['content-type'].startsWith('text/css'));
+
+    const views = fs.readdirSync(path.join(publicDir, 'views')).filter((f) => f.endsWith('.js'));
+    assert.ok(views.length >= 6, 'stub views exist');
+    for (const v of views) {
+      const r = await get(port, `/views/${v}`);
+      assert.equal(r.status, 200, v);
+      assert.ok(r.headers['content-type'].startsWith('text/javascript'), v);
+    }
+  } finally {
+    await app.close();
+  }
+});

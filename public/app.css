@@ -6,6 +6,11 @@
   --teal: #1F6F6B;
   --ochre: #B9791E;
   --brick: #A2402F;
+  /* --slate and --ochre are palette marks. For text of body size or smaller use the derived
+     --slate-text (5.16:1 on fog, 5.70 on white) and --ochre-text (5.35:1 on fog, 5.91 on white).
+     --ochre itself (3.26:1 on fog) is only for non-text marks and large bold text. */
+  --slate-text: #5C6873;
+  --ochre-text: #8A5A10;
   --rule: #CBD1CC;       /* hairline derived from fog/slate */
   --paper: #FBFCFA;      /* form fields sit slightly lighter than the page */
   --font-sans: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
@@ -41,7 +46,7 @@ h3 { font-size: var(--step-1); margin-top: 1.5rem; }
 h1:focus { outline: none; }
 p, ul, ol { margin: 0 0 var(--space); }
 p, li { max-width: 38em; } /* keeps Korean body lines under ~80 characters */
-small, .muted { font-size: var(--step--1); color: var(--slate); }
+small, .muted { font-size: var(--step--1); color: var(--slate-text); }
 
 a { color: var(--teal); text-underline-offset: 0.2em; }
 a:hover { color: var(--ink); }
@@ -81,7 +86,7 @@ a:hover { color: var(--ink); }
 nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 nav a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.85rem;
-  color: var(--slate); text-decoration: none; border-bottom: 3px solid transparent;
+  color: var(--slate-text); text-decoration: none; border-bottom: 3px solid transparent;
 }
 nav a:hover { color: var(--ink); }
 nav a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--teal); }
@@ -101,7 +106,7 @@ button.primary, .button.primary { background: var(--teal); color: #fff; }
 button.primary:hover, .button.primary:hover { background: #185a57; color: #fff; }
 button.danger, .button.danger { color: var(--brick); border-color: var(--brick); }
 button.danger:hover, .button.danger:hover { background: rgb(162 64 47 / 0.08); color: var(--brick); }
-button:disabled { color: var(--slate); border-color: var(--rule); background: transparent; cursor: not-allowed; }
+button:disabled { color: var(--slate-text); border-color: var(--rule); background: transparent; cursor: not-allowed; }
 
 /* Form controls */
 label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
@@ -116,7 +121,7 @@ input[type="checkbox"], input[type="radio"] {
   vertical-align: -0.2em;
 }
 input:hover, textarea:hover, select:hover { border-color: var(--ink); }
-::placeholder { color: var(--slate); opacity: 1; }
+::placeholder { color: var(--slate-text); opacity: 1; }
 
 /* Toast */
 #toast-region {
