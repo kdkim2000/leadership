@@ -48,27 +48,39 @@ export async function render() {
   // 개별 등록
   const fields = memberFields('new', defaults);
   const oneError = h('p', { class: 'error-text form-msg', role: 'alert' });
+  let oneBusy = false;
+  const oneButton = h('button', { type: 'submit', class: 'primary' }, '부서원 등록');
   const oneForm = h('form', { class: 'member-form', onsubmit: async (e) => {
     e.preventDefault();
+    if (oneBusy) return;
+    oneBusy = true;
+    oneButton.disabled = true;
     oneError.textContent = '';
     try {
       await api.post('/api/members', fields.read());
+      toast('부서원을 등록했습니다.');
+      fields.apply(defaults);
+      fields.nameInput.focus();
+      loadList();
     } catch (err) {
       oneError.textContent = err.message;
-      return;
+    } finally {
+      oneBusy = false;
+      oneButton.disabled = false;
     }
-    toast('부서원을 등록했습니다.');
-    oneForm.reset();
-    fields.nameInput.focus();
-    loadList();
-  } }, fields.el, oneError, h('button', { type: 'submit', class: 'primary' }, '부서원 등록'));
+  } }, fields.el, oneError, oneButton);
 
   // 일괄 등록
   const area = h('textarea', { id: 'bulk-text', rows: '6', 'aria-describedby': 'bulk-help', spellcheck: 'false' });
   const bulkStatus = h('p', { class: 'form-msg', role: 'status' });
   const bulkError = h('p', { class: 'error-text form-msg', role: 'alert' });
+  let bulkBusy = false;
+  const bulkButton = h('button', { type: 'submit', class: 'primary' }, '일괄 등록');
   const bulkForm = h('form', { class: 'member-form', onsubmit: async (e) => {
     e.preventDefault();
+    if (bulkBusy) return;
+    bulkBusy = true;
+    bulkButton.disabled = true;
     bulkStatus.textContent = '';
     bulkError.textContent = '';
     try {
@@ -78,13 +90,16 @@ export async function render() {
       loadList();
     } catch (err) {
       bulkError.textContent = err.message;
+    } finally {
+      bulkBusy = false;
+      bulkButton.disabled = false;
     }
   } },
   h('label', { for: 'bulk-text' }, '이름을 한 줄에 한 명씩 붙여 넣으세요'),
   area,
   h('p', { class: 'help muted', id: 'bulk-help' }, '엑셀에서 두 열을 복사하면 둘째 열은 직무 메모로 들어갑니다.'),
   bulkStatus, bulkError,
-  h('button', { type: 'submit', class: 'primary' }, '일괄 등록'));
+  bulkButton);
 
   loadList();
   return h('section', { class: 'members' },

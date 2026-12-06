@@ -28,7 +28,7 @@ export async function render({ id }) {
   try {
     data = await api.get(url);
   } catch (err) {
-    if (err.message === NOT_FOUND) return notFoundView();
+    if (err.status === 404) return notFoundView();
     throw err;
   }
   const today = localDate();
@@ -79,8 +79,13 @@ export async function render({ id }) {
   // 정보 수정
   const fields = memberFields('edit', data.member, { withActive: true });
   const editError = h('p', { class: 'error-text form-msg', role: 'alert' });
+  let editBusy = false;
+  const editButton = h('button', { type: 'submit', class: 'primary' }, '정보 저장');
   const editForm = h('form', { class: 'member-form', onsubmit: async (e) => {
     e.preventDefault();
+    if (editBusy) return;
+    editBusy = true;
+    editButton.disabled = true;
     editError.textContent = '';
     try {
       await api.put(`/api/members/${memberId}`, fields.read());
@@ -88,8 +93,11 @@ export async function render({ id }) {
       await reload();
     } catch (err) {
       editError.textContent = err.message;
+    } finally {
+      editBusy = false;
+      editButton.disabled = false;
     }
-  } }, fields.el, editError, h('button', { type: 'submit', class: 'primary' }, '정보 저장'));
+  } }, fields.el, editError, editButton);
 
   paint();
   return h('section', { class: 'member-detail' },

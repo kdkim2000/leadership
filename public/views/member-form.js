@@ -25,6 +25,7 @@ export function memberFields(idp, v, { withActive = false } = {}) {
   const review = num('review', v.reviewIntervalDays);
   const quick = h('select', { id: id('quick') },
     options.map(([val, text]) => h('option', { value: val, selected: val === quickValue }, text)));
+  quick.value = quickValue;
   const active = withActive
     ? h('input', { id: id('active'), type: 'checkbox', checked: v.active !== false, 'aria-describedby': id('active-help') })
     : null;
@@ -44,6 +45,12 @@ export function memberFields(idp, v, { withActive = false } = {}) {
   return {
     el,
     nameInput: name,
+    // Re-apply values explicitly; form.reset() cannot restore a select option set via property.
+    apply(d) {
+      name.value = d.name ?? ''; initials.value = d.initials ?? ''; memo.value = d.memo ?? '';
+      joined.value = d.joinedOn ?? ''; checkin.value = String(d.checkinIntervalDays ?? '');
+      review.value = String(d.reviewIntervalDays ?? ''); quick.value = d.quickIntervalDays == null ? '' : String(d.quickIntervalDays);
+    },
     read() {
       const body = {
         name: name.value.trim(),
