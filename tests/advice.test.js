@@ -61,7 +61,7 @@ test('T-2: 기한 지난 약속, 내가 약속한 것 표기', () => {
 test('T-3: 예정 날짜가 지났는데 기록 없는 면담', () => {
   const planned = (id, scheduled_at) => ({ id, member_id: 1, type: 'checkin', status: 'planned', held_on: null, scheduled_at, next_meeting_on: null });
   const out = rule(run({ meetings: [planned(1, '2026-12-01T10:00'), planned(2, '2026-12-06T10:00'), planned(3, '2026-12-10')] }), 'T-3');
-  assert.deepEqual(out, [{ memberId: 1, rule: 'T-3', level: 'warn', message: '예정 면담(12/1)의 기록이 없습니다' }]);
+  assert.deepEqual(out, [{ memberId: 1, rule: 'T-3', level: 'warn', message: '예정 면담(12/01)의 기록이 없습니다' }]);
 });
 
 test('T-4: 최근 N회 면담에 인정 문장 없음', () => {
@@ -107,4 +107,11 @@ test('attentionList: warn 많은 순, 같으면 이름순, 조언 없는 부서�
   assert.deepEqual(list.map((x) => x.memberId), [2, 3, 1]);
   assert.equal(list[0].name, '다');
   assert.deepEqual(list[0].items.map((a) => a.message), ['w1', 'w2']);
+});
+
+test('T-3/T-1 날짜는 MM/DD 두 자리로 표기', () => {
+  const planned = { id: 1, member_id: 1, type: 'checkin', status: 'planned', held_on: null, scheduled_at: '2026-01-05T10:00', next_meeting_on: null };
+  assert.equal(rule(run({ today: '2026-02-01', meetings: [planned] }), 'T-3')[0].message, '예정 면담(01/05)의 기록이 없습니다');
+  const m = member({ checkin_interval_days: 4, joined_on: '2026-01-01' });
+  assert.equal(rule(run({ today: '2026-01-02', members: [m] }), 'T-1')[0].message, '이번 달 체크인 예정 (01/05)');
 });

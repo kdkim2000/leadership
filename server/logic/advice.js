@@ -3,8 +3,8 @@ import { dueDates } from './schedule.js';
 
 const TYPE_NAMES = { checkin: '체크인', review: '진척 리뷰', quick: '퀵 커넥트' };
 
-// 'YYYY-MM-DD...' -> 'M/D' (no zero padding)
-const monthDay = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+// 'YYYY-MM-DD...' -> 'MM/DD'
+const monthDay = (date) => date.slice(5, 10).replace('-', '/');
 
 function daysBetween(from, to) {
   const [fy, fm, fd] = from.slice(0, 10).split('-').map(Number);
