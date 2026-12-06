@@ -72,34 +72,48 @@ function emptyMembers() {
 }
 
 export function render() {
-  let year = null; // null = server's current year
-  const body = h('div', { class: 'home-body', 'aria-live': 'polite' });
-  const yearLabel = h('span', { class: 'year-switch__year' });
-  const prev = h('button', { type: 'button', 'aria-label': '이전 해', onclick: () => load(shiftYear(year, -1)) }, '이전 해');
-  const next = h('button', { type: 'button', 'aria-label': '다음 해', onclick: () => load(shiftYear(year, 1)) }, '다음 해');
-  const switcher = h('div', { class: 'year-switch', role: 'group', 'aria-label': '연도 이동' }, prev, yearLabel, next);
+  let year = null;   // year of the last rendered response
+  let target = null; // year of the last requested load (null = server default)
+  let token = 0;     // only the latest request may render
+  const body = h("div", { class: "home-body", "aria-live": "polite", tabindex: "-1" });
+  const yearLabel = h("span", { class: "year-switch__year" });
+  const step = (delta) => load(shiftYear(target ?? year, delta));
+  const prev = h("button", { type: "button", "aria-label": "이전 해", onclick: () => step(-1) }, "이전 해");
+  const next = h("button", { type: "button", "aria-label": "다음 해", onclick: () => step(1) }, "다음 해");
+  const switcher = h("div", { class: "year-switch", role: "group", "aria-label": "연도 이동" }, prev, yearLabel, next);
+
+  // Keep keyboard focus somewhere sensible when the element that had it was replaced.
+  const restoreFocus = () => {
+    const a = document.activeElement;
+    if (!a || a === document.body || !a.isConnected) body.focus({ preventScroll: true });
+  };
 
   async function load(y) {
-    body.setAttribute('aria-busy', 'true');
-    body.replaceChildren(h('p', { class: 'muted' }, '불러오는 중…'));
+    const mine = ++token;
+    target = y;
+    body.setAttribute("aria-busy", "true");
+    body.replaceChildren(h("p", { class: "muted" }, "불러오는 중…"));
     try {
-      const data = await api.get(y == null ? '/api/home' : `/api/home?year=${y}`);
+      const data = await api.get(y == null ? "/api/home" : `/api/home?year=${y}`);
+      if (mine !== token) return;
       year = data.year;
+      target = data.year;
       yearLabel.textContent = `${year}년`;
-      if (y == null) switcher.hidden = false;
+      switcher.hidden = false;
       body.replaceChildren(data.members.length === 0
         ? emptyMembers()
-        : h('div', { class: 'home-layout' }, attentionSection(data), gridTable(data)));
+        : h("div", { class: "home-layout" }, attentionSection(data), gridTable(data)));
     } catch (err) {
-      body.replaceChildren(h('div', null,
-        h('p', { class: 'error-text', role: 'alert' }, err.message),
-        h('button', { type: 'button', onclick: () => load(y) }, '다시 시도')));
-    } finally {
-      body.setAttribute('aria-busy', 'false');
+      if (mine !== token) return;
+      body.replaceChildren(h("div", null,
+        h("p", { class: "error-text", role: "alert" }, err.message),
+        h("button", { type: "button", onclick: () => load(y) }, "다시 시도")));
     }
+    body.setAttribute("aria-busy", "false");
+    restoreFocus();
   }
 
   switcher.hidden = true;
   load(null);
-  return h('section', { class: 'home' }, h('div', { class: 'home-head' }, h('h1', null, '홈'), switcher), body);
+  return h("section", { class: "home" }, h("div", { class: "home-head" }, h("h1", null, "홈"), switcher), body);
 }

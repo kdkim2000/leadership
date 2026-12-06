@@ -40,7 +40,16 @@ test('isCurrentMonth', () => {
   assert.equal(isCurrentMonth(2025, '2026-12-06', 11), false);
 });
 
-test('shiftYear', () => {
-  assert.equal(shiftYear(2026, -1), 2025);
-  assert.equal(shiftYear(2026, 1), 2027);
+test("shiftYear", () => {
+  assert.equal(shiftYear(2026, -1, 2026), 2025);
+  assert.equal(shiftYear(2026, 1, 2026), 2027);
+  assert.equal(shiftYear(2026, -2, 2026), 2024);
+});
+
+test("shiftYear falls back when there is no year and clamps to 2000..2100", () => {
+  assert.equal(shiftYear(null, -1, 2026), 2025);
+  assert.equal(shiftYear(undefined, 1, 2026), 2027);
+  assert.equal(shiftYear(Number.NaN, 1, 2026), 2027);
+  assert.equal(shiftYear(2000, -1, 2026), 2000);
+  assert.equal(shiftYear(2100, 1, 2026), 2100);
 });

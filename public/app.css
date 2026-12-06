@@ -192,3 +192,4 @@ tr:last-child .grid__cell.is-current { border-bottom: 2px solid var(--ink); }
 .attention__item { position: relative; padding-left: 0.9rem; font-weight: 400; font-size: var(--step--1); color: var(--ink); }
 .attention__item::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.4rem; height: 0.4rem; background: var(--teal); }
 .attention__item.is-warn::before { background: var(--brick); }
+.home-body:focus { outline: none; }

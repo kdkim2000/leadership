@@ -29,4 +29,10 @@ export function isCurrentMonth(year, today, monthIndex) {
   return Number(today.slice(0, 4)) === year && Number(today.slice(5, 7)) - 1 === monthIndex;
 }
 
-export const shiftYear = (year, delta) => year + delta;
+// Years are clamped to 2000..2100. A missing year (null) falls back to fallbackYear before shifting.
+export const MIN_YEAR = 2000;
+export const MAX_YEAR = 2100;
+export function shiftYear(year, delta, fallbackYear = new Date().getFullYear()) {
+  const base = Number.isInteger(year) ? year : fallbackYear;
+  return Math.min(MAX_YEAR, Math.max(MIN_YEAR, base + delta));
+}
