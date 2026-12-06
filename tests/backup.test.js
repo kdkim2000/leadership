@@ -54,6 +54,25 @@ test('backupDb: same-second calls get a suffix, unrelated files survive, keep<1 
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 
+test('backupDb never prunes the file it just created (same-second suffix order)', () => {
+  const base = tmp();
+  try {
+    const db = openDb(':memory:');
+    const now = new Date(2026, 11, 6, 9, 0, 0);
+    backupDb(db, base, 1, now);
+    const second = backupDb(db, base, 1, now);
+    assert.deepEqual(fs.readdirSync(base), [path.basename(second)]);
+    assert.ok(fs.existsSync(second));
+
+    const dir2 = path.join(base, 'k2');
+    backupDb(db, dir2, 2, now);
+    const b = backupDb(db, dir2, 2, now);
+    const c = backupDb(db, dir2, 2, now);
+    assert.deepEqual(fs.readdirSync(dir2).sort(), [path.basename(b), path.basename(c)].sort());
+    assert.ok(fs.existsSync(c));
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
 async function start() {
   const db = openDb(':memory:');
   const app = createServer({ db, publicDir: os.tmpdir() });
