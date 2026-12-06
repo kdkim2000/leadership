@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { openDb } from '../server/db.js';
 import { migrate } from '../server/migrations.js';
 
-test('openDb creates all 7 tables', () => {
+test('openDb creates all 6 tables', () => {
   const db = openDb(':memory:');
   const names = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name);
   for (const t of ['members', 'meetings', 'action_items', 'recognitions', 'meeting_tags', 'settings']) {

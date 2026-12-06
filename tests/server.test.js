@@ -62,3 +62,46 @@ test('second listen on same port rejects with EADDRINUSE', async () => {
 test('toCamel converts keys', () => {
   assert.deepEqual(toCamel({ member_id: 1, held_on: 'x', name: 'n' }), { memberId: 1, heldOn: 'x', name: 'n' });
 });
+
+function request(port, method, reqPath, body) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path: reqPath, method, headers: body ? { 'Content-Type': 'application/json' } : {} }, (res) => {
+      let data = '';
+      res.on('data', (d) => (data += d));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: data }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+test('input hardening', async () => {
+  const app = createServer({ db: openDb(':memory:'), publicDir });
+  app.router.route('GET', '/api/x/:id', ({ params }) => params);
+  app.router.route('POST', '/api/post', ({ body }) => body);
+  const port = await app.listen(0);
+  try {
+    assert.equal((await raw(port, '/api/x/%E0%A4%A')).status, 400);
+    assert.equal((await raw(port, '/%5c..%5cpackage.json')).status, 404);
+    assert.equal((await raw(port, '/%5c')).status, 404);
+    assert.equal((await raw(port, '/%00')).status, 404);
+    assert.equal((await raw(port, '/%E0%A4%A')).status, 404);
+
+    assert.equal((await request(port, 'POST', '/api/post', '{bad')).status, 400);
+    assert.deepEqual(JSON.parse((await request(port, 'POST', '/api/post', '{"a":1}')).body), { a: 1 });
+    const big = await request(port, 'POST', '/api/post', JSON.stringify({ s: 'x'.repeat(1024 * 1024 + 10) }));
+    assert.equal(big.status, 413);
+
+    const post = await request(port, 'POST', '/index.html', '{}');
+    assert.equal(post.status, 405);
+    assert.equal(post.headers.allow, 'GET, HEAD');
+
+    const head = await request(port, 'HEAD', '/index.html');
+    assert.equal(head.status, 200);
+    assert.match(head.headers['content-type'], /text\/html/);
+    assert.ok(Number(head.headers['content-length']) > 0);
+    assert.equal(head.body, '');
+  } finally {
+    await app.close();
+  }
+});

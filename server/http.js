@@ -46,7 +46,11 @@ function createRouter() {
         const m = r.re.exec(pathname);
         if (!m) continue;
         const params = {};
-        r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+        try {
+          r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+        } catch {
+          throw new HttpError(400, '잘못된 요청 경로입니다.');
+        }
         return { handler: r.handler, params };
       }
       return null;
@@ -60,11 +64,25 @@ function sendJson(res, status, data) {
   res.end(body);
 }
 
+const MAX_BODY_BYTES = 1024 * 1024;
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (c) => chunks.push(c));
+    let size = 0;
+    let tooBig = false;
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > MAX_BODY_BYTES) {
+        if (!tooBig) reject(new HttpError(413, '요청 본문이 너무 큽니다.'));
+        tooBig = true;
+        chunks.length = 0;
+        return;
+      }
+      chunks.push(c);
+    });
     req.on('end', () => {
+      if (tooBig) return;
       if (chunks.length === 0) return resolve(undefined);
       try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
       catch { reject(new HttpError(400, '잘못된 JSON 형식입니다.')); }
@@ -73,7 +91,7 @@ function readBody(req) {
   });
 }
 
-function serveStatic(res, publicDir, pathname) {
+function serveStatic(req, res, publicDir, pathname) {
   let rel;
   try { rel = decodeURIComponent(pathname); } catch { return notFound(res); }
   if (rel.includes('\0') || rel.split(/[\\/]/).includes('..')) return notFound(res);
@@ -83,7 +101,11 @@ function serveStatic(res, publicDir, pathname) {
   if (file !== root && !file.startsWith(root + path.sep)) return notFound(res);
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return notFound(res);
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
+      'Content-Length': st.size,
+    });
+    if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
 }
@@ -114,8 +136,11 @@ export function createServer({ db, publicDir, guidance, backupDir, now = () => n
         });
         return sendJson(res, 200, result);
       }
-      if (req.method !== 'GET' && req.method !== 'HEAD') return notFound(res);
-      serveStatic(res, publicDir, url.pathname);
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Method Not Allowed');
+      }
+      serveStatic(req, res, publicDir, url.pathname);
     } catch (err) {
       if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
       console.error(err);
