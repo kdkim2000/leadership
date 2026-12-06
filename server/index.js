@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { createServer } from './http.js';
+import { loadGuidance } from './seed/load.js';
 
 const PORT = 4310;
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,7 +11,7 @@ const dataDir = path.join(root, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 
 const db = openDb(path.join(dataDir, 'leadership.db'));
-const app = createServer({ db, publicDir: path.join(root, 'public'), backupDir: path.join(dataDir, 'backups') });
+const app = createServer({ db, guidance: loadGuidance(), publicDir: path.join(root, 'public'), backupDir: path.join(dataDir, 'backups') });
 
 try {
   await app.listen(PORT);
