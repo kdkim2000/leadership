@@ -53,6 +53,9 @@ Node 내장 테스트 러너(`node:test`)로 `tests/*.test.js`를 실행합니�
 
 - DB 파일: `data/leadership.db` (처음 실행할 때 자동 생성, 스키마는 자동 마이그레이션)
 - 백업 폴더 기본값: `data/backups` (설정 `backupDir`, 보관 개수 `backupKeep` 기본 14)
+- 서버를 켤 때마다(기존 데이터가 있을 때) 자동으로 백업합니다. 파일명은 `leadership-YYYYMMDD-HHmmss.db`이고, 보관 개수를 넘는 오래된 백업은 지웁니다. 상대 경로는 프로젝트 폴더 기준입니다. 실패해도 서버는 시작하고 경고만 출력합니다.
+- 수동 백업: `POST /api/backup` → `{path, syncWarning}`. 폴더가 OneDrive·Dropbox·Google Drive 안이면 `syncWarning: true`(동기화 폴더는 DB가 깨질 수 있어 권장하지 않음).
+- 내보내기: `GET /api/export.json`(전체 테이블), `GET /api/members/:id/export.md`, `GET /api/members/:id/export.csv`(UTF-8 BOM이라 엑셀에서 한글이 그대로 열림).
 - `data/`는 `.gitignore`에 포함되어 저장소에 올라가지 않습니다.
 - 가장 단순한 백업·이전 방법: **서버를 끈 뒤 `data/leadership.db` 파일을 복사**하세요. 새 PC의 `data/` 폴더에 넣으면 그대로 이어서 쓸 수 있습니다.
 

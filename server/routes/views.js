@@ -14,7 +14,7 @@ const HOME_RULES = ['T-1', 'T-2', 'T-3'];
 const nonBlank = (s) => typeof s === 'string' && s.trim() !== '';
 const byIdDesc = (a, b) => b.id - a.id;
 
-function memberRowOr404(db, v) {
+export function memberRowOr404(db, v) {
   const n = Number(v);
   const row = Number.isInteger(n) ? getMemberRow(db, n) : null;
   if (!row) throw new HttpError(404, '부서원을 찾을 수 없습니다.');
@@ -78,6 +78,20 @@ function home({ query, deps: { db, now } }) {
   };
 }
 
+// Newest-first meetings of one member with their actions, recognition and tags attached.
+export function memberTimeline(db, memberId) {
+  const meetings = meetingRowsOf(db, memberId);
+  const actionsOf = groupBy(actionRows(db, memberId), 'meeting_id');
+  const recOf = new Map(recognitionRows(db, memberId).map((r) => [r.meeting_id, r]));
+  const tagsOf = groupBy(tagRows(db, memberId), 'meeting_id');
+  return [...meetings].sort(newestFirst).map((m) => ({
+    ...shapeMeeting(m),
+    actions: (actionsOf.get(m.id) ?? []).map(toCamel),
+    recognition: recOf.has(m.id) ? toCamel(recOf.get(m.id)) : null,
+    tags: (tagsOf.get(m.id) ?? []).map((t) => t.tag),
+  }));
+}
+
 function detail({ params, deps: { db, now } }) {
   const row = memberRowOr404(db, params.id);
   const today = todayLocal(now());
@@ -87,9 +101,6 @@ function detail({ params, deps: { db, now } }) {
   const tags = tagRows(db, row.id);
   const sorted = [...meetings].sort(newestFirst);
 
-  const actionsOf = groupBy(actions, 'meeting_id');
-  const recOf = new Map(recognitions.map((r) => [r.meeting_id, r]));
-  const tagsOf = groupBy(tags, 'meeting_id');
   const heldOf = new Map(meetings.map((m) => [m.id, m.held_on ?? m.scheduled_at.slice(0, 10)]));
 
   const open = actions.filter((a) => a.status === 'open');
@@ -98,12 +109,7 @@ function detail({ params, deps: { db, now } }) {
 
   return {
     member: listMembers(db).find((m) => m.id === row.id),
-    timeline: sorted.map((m) => ({
-      ...shapeMeeting(m),
-      actions: (actionsOf.get(m.id) ?? []).map(toCamel),
-      recognition: recOf.has(m.id) ? toCamel(recOf.get(m.id)) : null,
-      tags: (tagsOf.get(m.id) ?? []).map((t) => t.tag),
-    })),
+    timeline: memberTimeline(db, row.id),
     openActions: open.map(toCamel),
     overdueActions: open.filter((a) => a.due_on && a.due_on < today).map(toCamel),
     recognitions: [...recognitions].sort((a, b) => byIdDesc(a, b))

@@ -28,6 +28,16 @@ export function toCamel(row) {
   return out;
 }
 
+// Return raw(body, headers) from a handler to send a non-JSON body (downloads).
+export class Raw {
+  constructor(body, headers, status) {
+    this.body = body;
+    this.headers = headers;
+    this.status = status;
+  }
+}
+export const raw = (body, headers = {}, status = 200) => new Raw(body, headers, status);
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -143,6 +153,10 @@ export function createServer({ db, publicDir, guidance, backupDir, now = () => n
           body,
           deps,
         });
+        if (result instanceof Raw) {
+          res.writeHead(result.status, result.headers);
+          return res.end(result.body);
+        }
         if (result instanceof Reply) return sendJson(res, result.status, result.data);
         return sendJson(res, 200, result);
       }
