@@ -275,3 +275,19 @@ label.check { display: flex; align-items: center; gap: 0.5rem; font-weight: 600;
 .check, .check-list li { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0; }
 .check-list { list-style: none; padding: 0; }
 .check-label { display: inline; font-weight: 400; margin: 0; }
+
+/* 면담 기록 입력 */
+.record-form { max-width: 38em; }
+.record-form .req { font-weight: 400; font-size: var(--step--1); color: var(--ochre-text); }
+.rec-optional { margin: 1rem 0 1.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.rec-optional > summary { cursor: pointer; font-weight: 600; font-size: var(--step-1); min-height: 44px; display: flex; align-items: center; }
+.rec-meta { margin-top: 0.5rem; }
+.rec-action { display: grid; gap: 0 0.75rem; grid-template-columns: 7rem minmax(0, 1fr) 10rem auto; align-items: end; }
+.rec-action > button { margin-bottom: 1rem; }
+@media (max-width: 40rem) { .rec-action { grid-template-columns: minmax(0, 1fr); } .rec-action > button { justify-self: start; } }
+.rec-tags { margin-bottom: 0.5rem; }
+.rec-tag-add { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.rec-tag-add input { flex: 1 1 10rem; width: auto; }
+.chip-remove { min-height: 0; padding: 0 0.4rem; border: 0; background: transparent; font-size: var(--step-0); }
+.post-checklist { max-width: 38em; margin: 1rem 0; padding: 0.25rem 1rem; border: 1px solid var(--rule); background: var(--paper); }
+.post-checklist h2 { margin-top: 0.75rem; font-size: var(--step-1); }

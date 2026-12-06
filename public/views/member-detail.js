@@ -1,6 +1,7 @@
 import { h } from '../lib/dom.js';
 import { api } from '../lib/api.js';
 import { toast } from '../lib/router.js';
+import { takeFlash } from '../lib/flash.js';
 import { TYPE_NAMES, localDate } from './member-model.js';
 import { memberFields } from './member-form.js';
 import {
@@ -100,8 +101,16 @@ export async function render({ id }) {
   } }, fields.el, editError, editButton);
 
   paint();
+  // Shown once after a record is saved (see lib/flash.js); not stored anywhere.
+  const afterList = takeFlash('postChecklist');
+  const afterBox = !afterList?.length ? null : h('section', { class: 'post-checklist', 'aria-labelledby': 'post-check-title' },
+    h('h2', { id: 'post-check-title' }, '면담 후 체크리스트'),
+    h('ul', { class: 'check-list' }, afterList.map((text, i) => h('li', null,
+      h('input', { type: 'checkbox', id: `post-${i}` }), ' ',
+      h('label', { for: `post-${i}`, class: 'check-label' }, text)))));
   return h('section', { class: 'member-detail' },
     h('div', { class: 'detail-head' }, title, meta, head),
+    afterBox,
     body,
     h('details', { class: 'member-edit' }, h('summary', null, '부서원 정보와 주기'), editForm));
 }
