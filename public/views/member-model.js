@@ -72,6 +72,7 @@ export function timelineItemModel(meeting, typeLabels) {
     actions: meeting.actions ?? [],
     tags: meeting.tags ?? [],
     briefHref: meeting.status === 'planned' ? `#/brief/${meeting.memberId}` : null,
+    recordHref: meeting.status === 'planned' ? `#/record/${meeting.memberId}?meeting=${meeting.id}&type=${meeting.type}` : null,
     editHref: done ? `#/record/${meeting.memberId}?meeting=${meeting.id}&type=${meeting.type}` : null,
   };
 }

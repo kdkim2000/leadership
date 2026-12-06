@@ -7,7 +7,7 @@ import {
 
 test('defaultNextDate uses the due date only when it is not before the meeting date', () => {
   assert.equal(defaultNextDate({ dueOn: '2026-12-20' }, '2026-12-07'), '2026-12-20');
-  assert.equal(defaultNextDate({ dueOn: '2026-12-07' }, '2026-12-07'), '2026-12-07');
+  assert.equal(defaultNextDate({ dueOn: '2026-12-07' }, '2026-12-07'), '');
   assert.equal(defaultNextDate({ dueOn: '2026-12-01' }, '2026-12-07'), '');
   assert.equal(defaultNextDate(null, '2026-12-07'), '');
 });

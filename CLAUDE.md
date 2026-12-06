@@ -4,8 +4,14 @@
 **면담도우미** – 신임 보직장이 부서원과의 면담을 정례적으로 준비·기록하고, 약속을 다음 면담으로 이어 가도록 돕는 웹앱.
 
 - 근거 문서: `docs/신임보직장_면담역량향상_정리_확장판.md` (매우 크므로 Grep 또는 `offset`/`limit`로 필요한 부분만 읽는다)
-- 상태: 기획 단계. 기술 스택·구조·명령어는 미정이며, 결정되면 이 파일에 추가한다.
-- 설계 승인 전에는 제품 코드·스캐폴딩·의존성 설치를 하지 않는다.
+- 상태: Task 1~13 구현 완료(설정 화면·종단 검증 제외). 현황과 한계는 `README.md`, 설계는 `docs/superpowers/specs/`, 계획은 `docs/superpowers/plans/`.
+- 새 기능은 설계 확인 후 추가한다.
+
+## 기술 스택·명령어
+- Node 24 이상, 런타임 의존성 0개: `node:http`, `node:sqlite`(단일 파일 `data/leadership.db`), `node:test`. 프런트는 빌드 없는 바닐라 ES 모듈 + 해시 라우터. 글꼴은 `public/fonts`에 포함(외부 네트워크 없음).
+- 실행: `npm start` 또는 `start.bat` (127.0.0.1:4310 전용). 테스트: `npm test`.
+- 구조: `server/{logic,repo,routes,seed}`(조언·기한 계산, DB 접근, API, 교재 문구 `seed/guidance.json`), `public/{lib,views}`(화면과 순수 로직 `*-model.js`, 단위 테스트 대상), `tests/`, `data/`(DB·백업, git 제외).
+- 날짜는 로컬 `YYYY-MM-DD`(UTC 변환 금지). 화면 문구는 한국어, 버튼은 동작 이름으로.
 
 ## 원칙
 1. 구성이 쉬울 것 (설치·배포 단순, 무거운 인프라 지양)

@@ -146,6 +146,12 @@ export function createServer({ db, publicDir, guidance, backupDir, now = () => n
       if (url.pathname.startsWith('/api/')) {
         const hit = router.match(req.method, url.pathname);
         if (!hit) throw new HttpError(404, '찾을 수 없습니다.');
+        const host = String(req.headers.host ?? '');
+        if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) throw new HttpError(403, '허용되지 않은 접속 주소입니다.');
+        if (['POST', 'PUT', 'PATCH'].includes(req.method) && Number(req.headers['content-length'] ?? 0) > 0
+          && !String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+          throw new HttpError(415, 'JSON 형식으로만 보낼 수 있습니다.');
+        }
         const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req) : undefined;
         const result = await hit.handler({
           params: hit.params,

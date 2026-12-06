@@ -87,6 +87,10 @@ export function saveRecord(db, rec) {
     let id = rec.meetingId;
     if (id == null) {
       id = insertPlanned(db, { memberId: rec.memberId, type: rec.type, scheduledAt: rec.heldOn });
+      // A fresh record settles older planned meetings of this member (held on or before this date); otherwise they stay "planned" forever.
+      db.prepare(
+        "UPDATE meetings SET status = 'skipped' WHERE member_id = ? AND status = 'planned' AND id <> ? AND substr(scheduled_at, 1, 10) <= ?",
+      ).run(rec.memberId, id, rec.heldOn);
     }
     db.prepare(
       `UPDATE meetings SET type = ?, status = 'done', held_on = ?, location = COALESCE(?, location),

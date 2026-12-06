@@ -12,7 +12,7 @@ const str = (v) => (typeof v === 'string' ? v : '');
 // A due date earlier than the meeting date would be rejected by the server, so it is not offered as a default.
 export function defaultNextDate(nextDue, heldOn) {
   const d = nextDue?.dueOn;
-  return typeof d === 'string' && d >= heldOn ? d : '';
+  return typeof d === 'string' && d > heldOn ? d : '';
 }
 
 export function defaultNextType(nextDue) {

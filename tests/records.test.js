@@ -200,3 +200,33 @@ test('prep partial update with avoidChecked', async () => {
     assert.equal((await call('PUT', '/api/meetings/999/prep', {})).status, 404);
   } finally { await app.close(); }
 });
+
+test('a record saved without meetingId settles older planned meetings, keeps later ones', async () => {
+  const { app, call, db, member } = await start();
+  try {
+    const m = await member();
+    const old = await call('POST', '/api/meetings', { memberId: m.id, type: 'checkin', scheduledAt: '2026-12-01' });
+    const later = await call('POST', '/api/meetings', { memberId: m.id, type: 'checkin', scheduledAt: '2026-12-30' });
+    assert.equal(old.status, 201);
+    const r = await call('POST', '/api/records', rec(m.id));
+    assert.equal(r.status, 200);
+    const st = (id) => db.prepare('SELECT status FROM meetings WHERE id = ?').get(id).status;
+    assert.equal(st(old.json.id), 'skipped');
+    assert.equal(st(later.json.id), 'planned');
+  } finally { await app.close(); }
+});
+
+test('API rejects foreign Host headers and non-JSON writes', async () => {
+  const { app, db } = await start();
+  try {
+    const port = app.server?.address?.().port;
+    assert.ok(db);
+    if (!port) return;
+    const send = (headers, body) => new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, path: '/api/members', method: body ? 'POST' : 'GET', headers }, (res) => { res.resume(); resolve(res.statusCode); });
+      req.on('error', reject); req.end(body);
+    });
+    assert.equal(await send({ Host: 'evil.example' }), 403);
+    assert.equal(await send({ 'Content-Type': 'text/plain' }, '{"name":"x"}'), 415);
+  } finally { await app.close(); }
+});

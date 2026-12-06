@@ -100,7 +100,8 @@ export async function render({ id, type }) {
       const s = splitScheduled(pm.scheduledAt);
       scheduleBox.replaceChildren(h('p', null,
         h('strong', null, '예정 면담: '),
-        `${TYPE_NAMES[pm.type] ?? pm.type} · ${s.date}${s.time ? ` ${s.time}` : ''}${pm.location ? ` · ${pm.location}` : ''}`));
+        `${TYPE_NAMES[pm.type] ?? pm.type} · ${s.date}${s.time ? ` ${s.time}` : ''}${pm.location ? ` · ${pm.location}` : ''}`),
+        h('p', null, h('a', { href: `#/record/${pm.memberId}?meeting=${pm.id}&type=${pm.type}` }, '기록하기')));
     } else {
       scheduleBox.replaceChildren(h('div', { class: 'field-row' },
         h('div', { class: 'field' }, h('label', { for: 'brief-date' }, '일시'), dateInput),

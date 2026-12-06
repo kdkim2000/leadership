@@ -103,6 +103,7 @@ function timelineItem(meeting, memberName) {
       m.tags.map((t) => h('li', { class: 'tag' }, t))),
     m.briefHref || m.editHref ? h('p', { class: 'timeline__links' },
       m.briefHref ? h('a', { href: m.briefHref, 'aria-label': `면담 준비: ${m.date} ${m.typeLabel}` }, '면담 준비') : null,
+      m.recordHref ? h('a', { href: m.recordHref, 'aria-label': `기록하기: ${m.date} ${m.typeLabel}` }, '기록하기') : null,
       m.editHref ? h('a', { href: m.editHref, 'aria-label': `수정: ${m.date} ${m.typeLabel}` }, '수정') : null) : null);
 }
 

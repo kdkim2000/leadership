@@ -56,7 +56,7 @@ test('timelineItemModel: done meeting keeps only non-blank fields', () => {
     id: 5, date: '2026-12-01', typeLabel: '체크인', statusLabel: '완료', status: 'done',
     fields: [{ label: '들은 핵심', text: '야근이 많다' }, { label: '다음에 바꿔 볼 말', text: '먼저 묻기' }],
     actions: m.actions, tags: ['성장'],
-    briefHref: null, editHref: '#/record/2?meeting=5&type=checkin',
+    briefHref: null, recordHref: null, editHref: '#/record/2?meeting=5&type=checkin',
   });
 });
 
@@ -64,7 +64,7 @@ test('timelineItemModel: planned meeting links to brief, no fields', () => {
   const m = { id: 7, memberId: 2, type: 'review', status: 'planned', heldOn: null, scheduledAt: '2026-12-20T10:00', heardCore: '', actions: [], tags: [] };
   assert.deepEqual(timelineItemModel(m, TYPE_NAMES), {
     id: 7, date: '2026-12-20', typeLabel: '진척 리뷰', statusLabel: '예정', status: 'planned',
-    fields: [], actions: [], tags: [], briefHref: '#/brief/2', editHref: null,
+    fields: [], actions: [], tags: [], briefHref: '#/brief/2', recordHref: '#/record/2?meeting=7&type=review', editHref: null,
   });
 });
 
